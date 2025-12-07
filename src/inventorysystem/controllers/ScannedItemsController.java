@@ -132,43 +132,76 @@ public class ScannedItemsController {
         }
     }
 
-    private void showItemDetails(String itemName) {
-        String sql = """
-            SELECT i.item_name, c.category_name, i.quantity,
-                   i.condition_status, i.storage_location, i.last_scanned
-            FROM items i
-            LEFT JOIN categories c ON i.category_id = c.category_id
-            WHERE i.item_name = ?
-            """;
+   private void showItemDetails(String itemName) {
+    String sql = """
+        SELECT 
+            i.item_name,
+            c.category_name,
+            i.status,
+            i.storage_location,
+            i.last_scanned
+        FROM items i
+        LEFT JOIN categories c ON i.category_id = c.category_id
+        WHERE i.item_name = ?
+        """;
 
-        try (Connection conn = DatabaseConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, itemName);
-            ResultSet rs = ps.executeQuery();
+        ps.setString(1, itemName);
+        ResultSet rs = ps.executeQuery();
 
-            if (rs.next()) {
-                lblName.setText("Item Name: " + rs.getString("item_name"));
-                lblCategory.setText("Category: " + rs.getString("category_name"));
-                lblQuantity.setText("Quantity: " + rs.getInt("quantity"));
-                lblCondition.setText("Condition: " + rs.getString("condition_status"));
-                lblLocation.setText("Storage Location: " + rs.getString("storage_location"));
-                String lastScannedRaw = rs.getString("last_scanned");
-                String formattedLastScanned = "—";
-                if (lastScannedRaw != null) {
-                    try {
-                        LocalDate date = LocalDate.parse(lastScannedRaw.split(" ")[0]);
-                        formattedLastScanned = date.format(displayFormatter);
-                    } catch (Exception e) {
-                        formattedLastScanned = lastScannedRaw;
-                    }
-                }
-                lblLastScan.setText(formattedLastScanned);
+        if (rs.next()) {
+            // name
+            String name = rs.getString("item_name");
+            if (lblName != null) lblName.setText(name != null ? name : "—");
+
+            // category
+            String cat = rs.getString("category_name");
+            if (lblCategory != null) lblCategory.setText(cat != null ? cat : "—");
+
+            // status (previously quantity/condition fields removed in DB)
+            String status = rs.getString("status");
+            // show status in lblQuantity (or change label id to lblStatus in FXML and controller if you prefer)
+            if (lblQuantity != null) lblQuantity.setText(status != null ? status : "—");
+
+            // If you still keep lblCondition in FXML and want to show something, guard it
+            if (lblCondition != null) {
+                // There is no condition_status column anymore; show a useful fallback or hide
+                lblCondition.setText("—"); // or setText(status != null ? status : "—");
             }
 
-        } catch (SQLException e) {
-            e.printStackTrace();
+            // storage location
+            String location = rs.getString("storage_location");
+            if (lblLocation != null) lblLocation.setText(location != null ? location : "—");
+
+            // last scanned — format safely
+            String lastScannedRaw = rs.getString("last_scanned");
+            String formattedLastScanned = "—";
+            if (lastScannedRaw != null) {
+                try {
+                    LocalDate date = LocalDate.parse(lastScannedRaw.split(" ")[0]);
+                    formattedLastScanned = date.format(displayFormatter);
+                } catch (Exception e) {
+                    formattedLastScanned = lastScannedRaw;
+                }
+            }
+            if (lblLastScan != null) lblLastScan.setText(formattedLastScanned);
+        } else {
+            // No results — clear labels if present
+            if (lblName != null) lblName.setText("—");
+            if (lblCategory != null) lblCategory.setText("—");
+            if (lblQuantity != null) lblQuantity.setText("—");
+            if (lblCondition != null) lblCondition.setText("—");
+            if (lblLocation != null) lblLocation.setText("—");
+            if (lblLastScan != null) lblLastScan.setText("—");
         }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
     }
+}
+
 
     private void loadScannedVsUnscannedChart() {
         if (mainVBox == null) {

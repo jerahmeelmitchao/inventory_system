@@ -1,37 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.net.URL?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.text.Text?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.text.*?>
 
-<AnchorPane id="AnchorPane" prefHeight="500.0" prefWidth="700.0" styleClass="mainFxmlClass" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="inventorysystem.controllers.SignUpController">
-    <stylesheets>
-        <URL value="@/inventorysystem/assets/styles.css" />
-    </stylesheets>
-   <children>
-      <AnchorPane prefHeight="505.0" prefWidth="350.0" style="-fx-background-color: #2c3e50;">
-         <children>
-            <TextField fx:id="signInUsername" layoutX="72.0" layoutY="145.0" prefHeight="25.0" prefWidth="207.0" promptText="Username" />
-            <Text fill="WHITE" layoutX="126.0" layoutY="132.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Sign In To Continue" />
-            <Button fx:id="signInBtn" layoutX="72.0" layoutY="281.0" mnemonicParsing="false" onAction="#handleSignUp" prefHeight="25.0" prefWidth="207.0" style="-fx-cursor: Hand;" text="Sign Up" />
-            <PasswordField fx:id="signInPassword" layoutX="72.0" layoutY="189.0" prefHeight="25.0" prefWidth="207.0" promptText="Password" />
-            <Text fill="WHITE" layoutX="82.0" layoutY="336.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Already Have an Account?" />
-            <Text fx:id="logInBtn" fill="#2dff26" layoutX="223.0" layoutY="336.0" onMouseClicked="#switchToLoginPage" strokeType="OUTSIDE" strokeWidth="0.0" style="-fx-cursor: Hand;" text="Log In" />
-            <PasswordField fx:id="signInConfirmPassword" layoutX="72.0" layoutY="232.0" prefHeight="25.0" prefWidth="207.0" promptText="Confirm Password" />
-         </children>
-      </AnchorPane>
-      <AnchorPane layoutX="350.0" prefHeight="505.0" prefWidth="350.0" style="-fx-background-color: #909692;">
-         <children>
-            <Text layoutX="42.0" layoutY="137.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Inventory Management System">
-               <font>
-                  <Font name="System Bold" size="18.0" />
-               </font>
-            </Text>
-         </children>
-      </AnchorPane>
-   </children>
+<AnchorPane xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="inventorysystem.controllers.SignUpController"
+            prefWidth="800" prefHeight="500"
+            style="-fx-background-color:#f4f6f7;">
+
+    <HBox prefWidth="800" prefHeight="500">
+
+        <!-- LEFT IMAGE PANEL -->
+        <AnchorPane prefWidth="380" style="-fx-background-color:#1e546b;">
+            <children>
+                <ImageView fitWidth="260" preserveRatio="true"
+                           layoutX="60" layoutY="110" opacity="0.95">
+                    <image>
+                        <Image url="@../assets/inventory.png"/>
+                    </image>
+                </ImageView>
+            </children>
+        </AnchorPane>
+
+        <!-- RIGHT Sign Up Form -->
+        <StackPane prefWidth="420" alignment="CENTER">
+            <VBox alignment="CENTER" spacing="14" styleClass="card" prefWidth="330">
+
+                <Label text="Sign Up" styleClass="page-title"/>
+
+                <TextField fx:id="signUpFirstName"
+                           promptText="First Name"
+                           styleClass="input-field"/>
+
+                <TextField fx:id="signUpLastName"
+                           promptText="Last Name"
+                           styleClass="input-field"/>
+
+                <TextField fx:id="signUpUsername"
+                           promptText="Username"
+                           styleClass="input-field"/>
+
+                <PasswordField fx:id="signUpPassword"
+                               promptText="Password"
+                               styleClass="input-field"/>
+
+                <PasswordField fx:id="signUpConfirmPassword"
+                               promptText="Confirm Password"
+                               styleClass="input-field"/>
+
+                <Button fx:id="signUpBtn"
+                        text="Create Account"
+                        onAction="#handleSignUp"
+                        styleClass="primary-btn"
+                        prefWidth="280"/>
+
+                <HBox alignment="CENTER" spacing="6" style="-fx-padding:10 0 0 0;">
+                    <Label text="Already have an account?"/>
+                    <Label text="Log In"
+                           onMouseClicked="#switchToLogin"
+                           style="-fx-text-fill:#3498db; -fx-font-weight:bold; -fx-cursor:hand;"/>
+                </HBox>
+
+            </VBox>
+        </StackPane>
+
+    </HBox>
+
 </AnchorPane>
