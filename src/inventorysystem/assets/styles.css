@@ -1,0 +1,264 @@
+/* ===============================
+   Main Background & General Labels
+   =============================== */
+.mainFxmlClass {
+    -fx-background-color: #f4f6f7; /* kept new look background */
+    -fx-text-fill: #2c3e50;
+}
+
+.label {
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 14px;
+}
+
+/* ===============================
+   Dashboard Stat Labels (📦 Total Items, etc.)
+   =============================== */
+.stats-label, .stat-card-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #555; /* blend of old and new */
+}
+
+.stats-value, .stat-card-value, .stat-value-card {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2980b9; /* bluish accent for numbers */
+}
+
+.stat-title {
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* ===============================
+   Modern Dashboard Cards
+   =============================== */
+.stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #dcdcdc;
+    -fx-border-width: 1;
+    -fx-padding: 20;
+    -fx-alignment: CENTER;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
+    -fx-cursor: default;
+    -fx-pref-width: 180;
+    -fx-pref-height: 90;
+    -fx-spacing: 10;
+}
+
+/* Specific stat card colors */
+.low-stock-card {
+    -fx-background-color: #fff3cd; 
+    -fx-border-color: #ffeeba;
+}
+.damaged-card {
+    -fx-background-color: #f8d7da;
+    -fx-border-color: #f5c6cb;
+}
+.unscanned-card {
+    -fx-background-color: #d1ecf1;
+    -fx-border-color: #bee5eb;
+}
+
+/* ===============================
+   Charts Section
+   =============================== */
+.chart, .chart-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #dcdcdc;
+    -fx-border-width: 1;
+    -fx-padding: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 8, 0, 0, 4);
+}
+
+.chart-axis {
+    -fx-tick-label-fill: #2c3e50;
+    -fx-tick-label-font-size: 12px;
+}
+.chart-title {
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+.chart-legend {
+    -fx-background-color: transparent;
+}
+.chart-plot-background {
+    -fx-background-color: transparent;
+}
+
+.chart-section {
+    -fx-padding: 10;
+}
+
+.grid-pane {
+    -fx-hgap: 25;
+    -fx-vgap: 25;
+}
+
+/* ===============================
+   ScrollPane
+   =============================== */
+.scroll-pane {
+    -fx-background: transparent;
+    -fx-padding: 10;
+}
+
+/* ===============================
+   Input Fields
+   =============================== */
+.text-field {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #bdc3c7;
+    -fx-padding: 6;
+}
+.text-field:focused {
+    -fx-border-color: #3498db;
+    -fx-background-color: #ecf6fd;
+}
+
+/* ===============================
+   Buttons
+   =============================== */
+.primary-btn {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 15 8 15;
+}
+.primary-btn:hover {
+    -fx-background-color: #2980b9;
+}
+
+.secondary-btn {
+    -fx-background-color: #2ecc71;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 15 8 15;
+}
+.secondary-btn:hover {
+    -fx-background-color: #27ae60;
+}
+
+.danger-btn {
+    -fx-background-color: #e74c3c;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 15 8 15;
+}
+.danger-btn:hover {
+    -fx-background-color: #c0392b;
+}
+
+.cancel-btn {
+    -fx-background-color: #95a5a6;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 15 8 15;
+}
+.cancel-btn:hover {
+    -fx-background-color: #7f8c8d;
+}
+
+/* ===============================
+   Table Styling
+   =============================== */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #dcdcdc;
+    -fx-border-radius: 6;
+}
+.table-view .column-header-background {
+    -fx-background-color: #34495e;
+}
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.table-view .table-row-cell {
+    -fx-background-color: white;
+}
+.table-view .table-row-cell:hover {
+    -fx-background-color: #f0f8ff;
+}
+.table-view .table-row-cell:filled:selected {
+    -fx-background-color: #ecf6fd;
+}
+.table-view .table-row-cell:filled:selected .text {
+    -fx-fill: black;
+    -fx-font-weight: bold;
+}
+.table-view .table-cell {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 6 10 6 10;
+}
+
+/* ===============================
+   ComboBox Styling
+   =============================== */
+.combo-box {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #bdc3c7;
+    -fx-padding: 6 5 6 5;
+    -fx-background-color: white;
+    -fx-pref-width: 300px;
+}
+.combo-box:focused {
+    -fx-border-color: #3498db;
+    -fx-background-color: #ecf6fd;
+}
+
+/* ===============================
+   HBox, VBox, Grid Styling
+   =============================== */
+.vbox {
+    -fx-spacing: 25px; /* merged spacing from old & new */
+}
+.hbox > .button {
+    -fx-cursor: hand;
+}
+.grid-pane > .label {
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+/* ===============================
+   Sidebar Buttons
+   =============================== */
+.sidebar-btn {
+    -fx-background-color: #34495e;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 5 15 5 15;
+    -fx-alignment: CENTER;
+}
+.sidebar-btn:hover {
+    -fx-background-color: #2980b9;
+}
+.export-btn {
+    -fx-background-color: #8e44ad;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 8 15 8 15;
+}
+.export-btn:hover {
+    -fx-background-color: #732d91;
+}
+.emoji {
+    -fx-font-family: "Segoe UI Emoji";
+}
