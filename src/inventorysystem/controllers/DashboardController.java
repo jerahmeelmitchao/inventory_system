@@ -63,6 +63,8 @@ public class DashboardController {
 
         // Navigation buttons
         buttonFxmlMap.keySet().forEach(btn -> btn.setOnAction(e -> loadView(btn)));
+        // ✔ Add logout action
+        logoutBtn.setOnAction(e -> handleLogout());
 
         // Logout button
         logoutBtn.setOnAction(e -> handleLogout());

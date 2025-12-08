@@ -16,6 +16,17 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.util.List;
+import javafx.animation.FadeTransition;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.layout.GridPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.util.Duration;
 
 public class BorrowerController {
 
@@ -198,15 +209,16 @@ public class BorrowerController {
             return;
         }
 
-        selectedBorrower.setBorrowerName(nameField.getText());
-        selectedBorrower.setPosition(positionField.getText());
-        selectedBorrower.setBorrowerType(typeComboBox.getValue());
+        borrowerTable.setItems(borrowerList);
+        setupActionColumn(); // <<<<<<<<<<<<<<<< REAPPLY ACTION COLUMN
+    }
 
         if (borrowerDAO.updateBorrower(selectedBorrower)) {
             borrowerTable.refresh();
             populatePositionFilter();
             handleCancel();
         }
+        openForm(selected, true);
     }
 
     @FXML
@@ -229,12 +241,41 @@ public class BorrowerController {
         typeComboBox.setValue(null);
 
         borrowerTable.getSelectionModel().clearSelection();
-        selectedBorrower = null;
+    }
 
-        addButton.setDisable(false);
-        updateButton.setDisable(true);
-        deleteButton.setDisable(true);
-        cancelButton.setVisible(false);
+    // -----------------------------------------
+    // ACTION COLUMN (Borrow / Return)
+    // -----------------------------------------
+    private void setupActionColumn() {
+        colActions.setCellFactory(col -> new TableCell<>() {
+
+            private final Button borrowBtn = new Button("Borrow");
+            private final Button returnBtn = new Button("Return");
+            private final HBox container = new HBox(10, borrowBtn, returnBtn);
+
+            {
+                borrowBtn.setOnAction(e -> openBorrowPanel(getTableView().getItems().get(getIndex())));
+
+                returnBtn.setOnAction(e -> openReturnPanel(getTableView().getItems().get(getIndex())));
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                    return;
+                }
+
+                Borrower borrower = getTableView().getItems().get(getIndex());
+                boolean hasBorrowed = borrowRecordDAO.getBorrowRecordsByBorrower(borrower.getBorrowerId())
+                        .stream()
+                        .anyMatch(r -> "Borrowed".equals(r.getStatus()));
+
+                returnBtn.setDisable(!hasBorrowed);
+                setGraphic(container);
+            }
+        });
     }
 
     // -----------------------------------------
