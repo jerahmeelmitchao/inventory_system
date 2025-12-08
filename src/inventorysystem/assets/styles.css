@@ -249,6 +249,7 @@
 .sidebar-btn:hover {
     -fx-background-color: #2980b9;
 }
+
 .export-btn {
     -fx-background-color: #8e44ad;
     -fx-text-fill: white;
@@ -262,99 +263,6 @@
 .emoji {
     -fx-font-family: "Segoe UI Emoji";
 }
-
-/* ===============================
-   GLOBAL SAFE RULES
-   =============================== */
-
-/* Avoid overriding login views */
-.mainFxmlClass {
-    -fx-background-color: #f4f6f7;
-    -fx-text-fill: #2c3e50;
-}
-
-.label:not(.login-label) {
-    -fx-text-fill: #2c3e50;
-    -fx-font-size: 14px;
-}
-
-/* Avoid affecting login form TextFields */
-.text-field:not(.login-field) {
-    -fx-background-radius: 6;
-    -fx-border-radius: 6;
-    -fx-border-color: #bdc3c7;
-    -fx-padding: 6;
-}
-.text-field:not(.login-field):focused {
-    -fx-border-color: #3498db;
-    -fx-background-color: #ecf6fd;
-}
-
-/* Avoid forcing spacing on login VBox */
-.vbox:not(.login-form) {
-    -fx-spacing: 25px;
-}
-
-.hbox > .button {
-    -fx-cursor: hand;
-}
-
-/* ===============================
-   DASHBOARD CARDS / STATS
-   =============================== */
-.stats-label, .stat-card-title {
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #555;
-}
-
-.stats-value, .stat-card-value, .stat-value-card {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #2980b9;
-}
-
-.stat-card {
-    -fx-background-color: white;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-border-color: #dcdcdc;
-    -fx-border-width: 1;
-    -fx-padding: 20;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 5);
-}
-
-/* Card colors */
-.low-stock-card {
-    -fx-background-color: #fff3cd;
-    -fx-border-color: #ffeeba;
-}
-.damaged-card  {
-    -fx-background-color: #f8d7da;
-    -fx-border-color: #f5c6cb;
-}
-.unscanned-card{
-    -fx-background-color: #d1ecf1;
-    -fx-border-color: #bee5eb;
-}
-
-/* ===============================
-   CHARTS
-   =============================== */
-.chart, .chart-card {
-    -fx-background-color: white;
-    -fx-background-radius: 12;
-    -fx-border-radius: 12;
-    -fx-border-color: #dcdcdc;
-    -fx-border-width: 1;
-    -fx-padding: 15;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 8, 0, 0, 4);
-}
-
-.chart-axis {
-    -fx-tick-label-fill: #2c3e50;
-}
-
 /* =======================================================
    UNIVERSAL MODERN TABLE DESIGN (ALL TABLEVIEWS)
    ======================================================= */
@@ -428,95 +336,58 @@
 .table-view .table-cell:last-column {
     -fx-border-width: 0;
 }
-
-
-/* ===============================
-   SIDEBAR BUTTONS
-   =============================== */
-/* Active button */
-.active-sidebar-btn {
-    -fx-background-color: #2980b9 !important;
+/* ============= PAGE TITLES ================= */
+.page-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #1a1a1a;
 }
 
-.sidebar-btn {
-    -fx-background-color: #34495e;
-    -fx-text-fill: white;
-    -fx-background-radius: 6;
-    -fx-padding: 8 15;
-    -fx-cursor: hand;
-
-    /* Smooth fade transition */
-    -fx-transition: all 0.25s ease-in-out;
+/* ============= SECTIONS ================= */
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #333;
 }
 
-/* HOVER EFFECT */
-.sidebar-btn:hover {
-    -fx-background-color: #2980b9; /* 👈 BLUE HOVER COLOR */
+/* ============= CARDS ================= */
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-padding: 22;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.07), 15, 0.1, 0, 3);
 }
 
-
-/* ===============================
-   LOGIN + SIGNUP (FULLY ISOLATED)
-   =============================== */
-
-.login-root {
-    -fx-background-color: #f4f6f7;
+/* ============= INPUTS ================= */
+.input-field {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: #d1d8e0;
+    -fx-padding: 6 10;
 }
 
-.login-image-panel {
-    -fx-background-color: #1e546b;
+.input-field:focused {
+    -fx-border-color: #3c8dd9;
 }
 
-.login-form {
-    -fx-padding: 30 20;
-    -fx-spacing: 15;
+/* ============= DETAILS PANE ================= */
+.details-pane {
+    -fx-background-color: transparent;
+    -fx-font-size: 15px;
 }
 
-.login-title {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-    -fx-fill: #2c3e50;
-}
-
-/* Rounded, shadowed input fields */
-.login-field {
+/* ============= CHART AREA ================= */
+.chart-area {
+    -fx-background-color: #f7f9fa;
     -fx-background-radius: 10;
-    -fx-border-radius: 10;
-    -fx-border-color: #d8dde2;
-    -fx-padding: 10 12;
-    -fx-font-size: 14px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 8, 0.2, 0, 2);
-}
-.login-field:focused {
-    -fx-border-color: #3498db;
-    -fx-background-color: #ecf6fd;
 }
 
-/* Modern button */
-.login-btn {
-    -fx-background-color: #2c3e50;
-    -fx-text-fill: white;
-    -fx-background-radius: 10;
-    -fx-padding: 10;
-    -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 10, 0.3, 0, 4);
-    -fx-cursor: hand;
-}
-.login-btn:hover {
-    -fx-background-color: #1b3d4e;
+.chart-placeholder {
+    -fx-text-fill: #777;
+    -fx-font-size: 15px;
 }
 
-/* Link */
-.login-link {
-    -fx-fill: #0d6efd;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-.login-link:hover {
-    -fx-fill: #084bb8;
-}
-.login-image-panel {
-    -fx-background-image: url("inventorysystem/assets/inventory.png");
-    -fx-background-size: cover;   /* fills without gaps */
-    -fx-background-position: center;
+/* ============= SCROLLPANE ================= */
+.transparent-scroll > .viewport {
+    -fx-background-color: transparent;
 }

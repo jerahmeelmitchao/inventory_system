@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 06, 2025 at 10:36 AM
+-- Generation Time: Dec 07, 2025 at 12:45 PM
 -- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+-- PHP Version: 8.0.30
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -156,7 +156,7 @@ CREATE TABLE `items` (
 --
 
 INSERT INTO `items` (`item_id`, `item_name`, `barcode`, `category_id`, `unit`, `date_acquired`, `last_scanned`, `storage_location`, `incharge_id`, `added_by`, `status`) VALUES
-(1, 'Laptop Dell Inspiron', 'ELEC001', 1, 'pcs', '2025-01-10', '2025-10-10 09:30:00', 'Room 101', 1, 'admin', 'Available'),
+(1, 'Laptop Dell Inspiron', 'ELEC001', 1, 'pcs', '2025-01-10', '2025-10-10 09:30:00', 'Room 101', 1, 'admin', 'Borrowed'),
 (2, 'Smart TV Samsung', 'ELEC002', 1, 'pcs', '2025-02-15', '2025-08-25 10:00:00', 'AV Room', 1, 'admin', 'Available'),
 (3, 'Office Table', 'FUR001', 2, 'pcs', '2025-03-20', '2025-09-05 14:00:00', 'Room 201', 2, 'admin', 'Available'),
 (4, 'Whiteboard', 'FUR002', 2, 'pcs', '2025-04-02', NULL, 'Room 202', 2, 'staff1', 'Available'),
@@ -203,15 +203,18 @@ CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `firstName` varchar(100) DEFAULT NULL,
+  `lastName` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `username`, `password`, `created_at`) VALUES
-(1, 'administrator', 'Admin_123', '2025-10-01 13:01:49');
+INSERT INTO `users` (`id`, `username`, `password`, `created_at`, `firstName`, `lastName`) VALUES
+(1, 'administrator', 'Admin_123', '2025-10-01 13:01:49', NULL, NULL),
+(2, 'admin', 'admin', '2025-12-06 19:50:35', 'Jerahmeel', 'Mitchao');
 
 --
 -- Indexes for dumped tables
@@ -325,7 +328,7 @@ ALTER TABLE `scan_log`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- Constraints for dumped tables

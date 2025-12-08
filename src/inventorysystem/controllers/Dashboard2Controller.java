@@ -8,6 +8,12 @@ import javafx.scene.control.Label;
 
 import java.sql.*;
 import java.time.Month;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.scene.Node;
+import javafx.util.Duration;
 
 public class Dashboard2Controller {
 
@@ -34,28 +40,28 @@ public class Dashboard2Controller {
 
     private void loadCategoryChart(Connection conn, int row, int col) throws SQLException {
         String sql = """
-            SELECT c.category_name, COUNT(i.item_id) AS total
-            FROM items i
-            JOIN categories c ON i.category_id = c.category_id
-            GROUP BY c.category_name
-            """;
+        SELECT c.category_name, COUNT(i.item_id) AS total
+        FROM items i
+        JOIN categories c ON i.category_id = c.category_id
+        GROUP BY c.category_name
+        """;
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 series.getData().add(new XYChart.Data<>(rs.getString("category_name"), rs.getInt("total")));
             }
         }
 
-        BarChart<String, Number> barChart =
-                new BarChart<>(new CategoryAxis(), new NumberAxis());
+        BarChart<String, Number> barChart
+                = new BarChart<>(new CategoryAxis(), new NumberAxis());
         barChart.setTitle("Items per Category");
         barChart.getData().add(series);
         barChart.setPrefSize(500, 300);
 
         chartContainer.add(barChart, col, row);
+        animateBarChart(barChart); // ← animations here
     }
 
     private void loadMostScannedChart(Connection conn, int row, int col) throws SQLException {
@@ -70,16 +76,15 @@ public class Dashboard2Controller {
             """;
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 series.getData().add(new XYChart.Data<>(rs.getString("item_name"), rs.getInt("scans")));
             }
         }
 
-        BarChart<String, Number> barChart =
-                new BarChart<>(new CategoryAxis(), new NumberAxis());
+        BarChart<String, Number> barChart
+                = new BarChart<>(new CategoryAxis(), new NumberAxis());
         barChart.setTitle("Top 5 Most Scanned Items (This Month)");
         barChart.getData().add(series);
         barChart.setPrefSize(500, 300);
@@ -96,8 +101,7 @@ public class Dashboard2Controller {
             """;
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 int m = rs.getInt("month_num");
@@ -105,8 +109,8 @@ public class Dashboard2Controller {
             }
         }
 
-        LineChart<String, Number> lineChart =
-                new LineChart<>(new CategoryAxis(), new NumberAxis());
+        LineChart<String, Number> lineChart
+                = new LineChart<>(new CategoryAxis(), new NumberAxis());
         lineChart.setTitle("Items Added per Month");
         lineChart.getData().add(series);
         lineChart.setPrefSize(1020, 300);
@@ -135,8 +139,7 @@ public class Dashboard2Controller {
     }
 
     private int count(Connection conn, String sql) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
                 return rs.getInt(1);
@@ -144,4 +147,45 @@ public class Dashboard2Controller {
         }
         return 0;
     }
+
+    private void animateBarChart(BarChart<String, Number> chart) {
+        for (XYChart.Series<String, Number> series : chart.getData()) {
+            for (XYChart.Data<String, Number> data : series.getData()) {
+                Number value = data.getYValue();
+                data.setYValue(0); // start from 0
+
+                Timeline timeline = new Timeline();
+                KeyValue kv = new KeyValue(data.YValueProperty(), value, Interpolator.EASE_BOTH);
+                KeyFrame kf = new KeyFrame(Duration.millis(700), kv);
+                timeline.getKeyFrames().add(kf);
+                timeline.play();
+            }
+        }
+    }
+
+    private void animateLineChart(LineChart<String, Number> chart) {
+        chart.setOpacity(0);
+
+        Timeline fadeIn = new Timeline(
+                new KeyFrame(Duration.seconds(0.8),
+                        new KeyValue(chart.opacityProperty(), 1, Interpolator.EASE_BOTH))
+        );
+        fadeIn.play();
+
+        // Animate each point appearing
+        for (XYChart.Series<String, Number> series : chart.getData()) {
+            for (XYChart.Data<String, Number> data : series.getData()) {
+
+                Node node = data.getNode();
+                node.setOpacity(0);
+
+                Timeline pointFade = new Timeline(
+                        new KeyFrame(Duration.seconds(0.5),
+                                new KeyValue(node.opacityProperty(), 1))
+                );
+                pointFade.play();
+            }
+        }
+    }
+
 }

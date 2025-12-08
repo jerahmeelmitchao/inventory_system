@@ -31,6 +31,9 @@ public class CategoryController {
     @FXML
     private TableColumn<Category, String> colCategoryName;
 
+    @FXML
+    private Label categoryCountLabel;
+
     private final CategoryDAO categoryDAO = new CategoryDAO();
     private ObservableList<Category> categoryList;
 
@@ -71,6 +74,12 @@ public class CategoryController {
     private void loadCategories() {
         categoryList = FXCollections.observableArrayList(categoryDAO.getAllCategories());
         categoryTable.setItems(categoryList);
+        updateCategoryCount();
+    }
+
+    private void updateCategoryCount() {
+        int count = categoryList.size();
+        categoryCountLabel.setText(count + (count == 1 ? " Category" : " Categories"));
     }
 
     private void populateFields(Category category) {

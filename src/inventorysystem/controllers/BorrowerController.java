@@ -44,6 +44,14 @@ public class BorrowerController {
     @FXML
     private TableColumn<Borrower, Void> colActions;
 
+    // Inputs
+    @FXML
+    private TextField nameField;
+    @FXML
+    private TextField positionField;
+    @FXML
+    private ComboBox<String> typeComboBox;
+
     // Filters
     @FXML
     private TextField searchField;
@@ -77,26 +85,32 @@ public class BorrowerController {
     @FXML
     public void initialize() {
 
-        colId.setCellValueFactory(cd -> new SimpleIntegerProperty(cd.getValue().getBorrowerId()).asObject());
-        colName.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getBorrowerName()));
-        colPosition.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getPosition()));
-        colType.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getBorrowerType()));
+        // Table columns
+        colId.setCellValueFactory(cd -> new javafx.beans.property.SimpleIntegerProperty(cd.getValue().getBorrowerId()).asObject());
+        colName.setCellValueFactory(cd -> new javafx.beans.property.SimpleStringProperty(cd.getValue().getBorrowerName()));
+        colPosition.setCellValueFactory(cd -> new javafx.beans.property.SimpleStringProperty(cd.getValue().getPosition()));
+        colType.setCellValueFactory(cd -> new javafx.beans.property.SimpleStringProperty(cd.getValue().getBorrowerType()));
 
+        // Type combo (input)
+        typeComboBox.setItems(FXCollections.observableArrayList("Student", "Teacher", "Staff"));
+
+        // Table row double-click
+        borrowerTable.setRowFactory(tv -> {
+            TableRow<Borrower> row = new TableRow<>();
+            row.setOnMouseClicked(e -> {
+                if (!row.isEmpty() && e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2) {
+                    showBorrowerDetails(row.getItem());
+                }
+            });
+            return row;
+        });
+
+        // Custom action column
         setupActionColumn();
+
         loadBorrowers();
         populatePositionFilter();
         setupFilters();
-
-        // FIX: Enable update/delete when table row selected
-        borrowerTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
-            selectedBorrower = newSel;
-
-            boolean hasSelection = newSel != null;
-
-            updateButton.setDisable(!hasSelection);
-            deleteButton.setDisable(!hasSelection);
-            cancelButton.setVisible(hasSelection);
-        });
 
         handleCancel();
     }
@@ -107,7 +121,6 @@ public class BorrowerController {
     private void loadBorrowers() {
         borrowerList = FXCollections.observableArrayList(borrowerDAO.getAllBorrowers());
         borrowerTable.setItems(borrowerList);
-        setupActionColumn(); // <<<<<< important
     }
 
     private void populatePositionFilter() {
@@ -159,7 +172,6 @@ public class BorrowerController {
         });
 
         borrowerTable.setItems(filtered);
-        setupActionColumn(); // <<<<<<<<<<<<<<<<<< REAPPLY ACTION COLUMN
     }
 
     @FXML
@@ -167,9 +179,7 @@ public class BorrowerController {
         searchField.clear();
         filterTypeCombo.setValue("All");
         filterPositionCombo.setValue("All");
-
         borrowerTable.setItems(borrowerList);
-        setupActionColumn(); // <<<<<<<<<<<<<<<< REAPPLY ACTION COLUMN
     }
 
     // -----------------------------------------
@@ -177,15 +187,36 @@ public class BorrowerController {
     // -----------------------------------------
     @FXML
     private void handleAdd() {
-        openForm(null, false);
+        if (nameField.getText().isEmpty()
+                || positionField.getText().isEmpty()
+                || typeComboBox.getValue() == null) {
+
+            showAlert("Validation Error", "All fields are required!");
+            return;
+        }
+
+        Borrower b = new Borrower(0, nameField.getText(), positionField.getText(), typeComboBox.getValue());
+        if (borrowerDAO.insertBorrower(b)) {
+            borrowerList.add(b);
+            populatePositionFilter();
+            handleCancel();
+        }
     }
 
     @FXML
     private void handleUpdate() {
-        Borrower selected = borrowerTable.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            showAlert("Error", "Select a borrower first.");
+        if (selectedBorrower == null) {
             return;
+        }
+
+        borrowerTable.setItems(borrowerList);
+        setupActionColumn(); // <<<<<<<<<<<<<<<< REAPPLY ACTION COLUMN
+    }
+
+        if (borrowerDAO.updateBorrower(selectedBorrower)) {
+            borrowerTable.refresh();
+            populatePositionFilter();
+            handleCancel();
         }
         openForm(selected, true);
     }
@@ -205,7 +236,46 @@ public class BorrowerController {
 
     @FXML
     private void handleCancel() {
+        nameField.clear();
+        positionField.clear();
+        typeComboBox.setValue(null);
+
         borrowerTable.getSelectionModel().clearSelection();
+    }
+
+    // -----------------------------------------
+    // ACTION COLUMN (Borrow / Return)
+    // -----------------------------------------
+    private void setupActionColumn() {
+        colActions.setCellFactory(col -> new TableCell<>() {
+
+            private final Button borrowBtn = new Button("Borrow");
+            private final Button returnBtn = new Button("Return");
+            private final HBox container = new HBox(10, borrowBtn, returnBtn);
+
+            {
+                borrowBtn.setOnAction(e -> openBorrowPanel(getTableView().getItems().get(getIndex())));
+
+                returnBtn.setOnAction(e -> openReturnPanel(getTableView().getItems().get(getIndex())));
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                    return;
+                }
+
+                Borrower borrower = getTableView().getItems().get(getIndex());
+                boolean hasBorrowed = borrowRecordDAO.getBorrowRecordsByBorrower(borrower.getBorrowerId())
+                        .stream()
+                        .anyMatch(r -> "Borrowed".equals(r.getStatus()));
+
+                returnBtn.setDisable(!hasBorrowed);
+                setGraphic(container);
+            }
+        });
     }
 
     // -----------------------------------------
@@ -381,130 +451,6 @@ public class BorrowerController {
         alert.setHeaderText("Borrower Information");
         alert.setContentText(sb.toString());
         alert.showAndWait();
-    }
-
-    private void showAddEditDialog(Borrower borrower, boolean isEdit) {
-
-        Dialog<Borrower> dialog = new Dialog<>();
-        dialog.setTitle(isEdit ? "Edit In-Charge" : "Add In-Charge");
-
-        // Transparent overlay
-        dialog.getDialogPane().setStyle("-fx-background-color: transparent;");
-
-        // Container
-        VBox root = new VBox(12);
-        root.setStyle(
-                "-fx-background-radius: 12; "
-                + "-fx-padding: 20; "
-                + "-fx-background-color: white; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 15, 0, 0, 3);"
-        );
-
-        Label title = new Label(isEdit ? "Edit In-Charge" : "Add In-Charge");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
-
-        TextField tfName = new TextField();
-        tfName.setPromptText("Enter name");
-
-        TextField tfPosition = new TextField();
-        tfPosition.setPromptText("Enter position");
-
-        ComboBox<String> cbType = new ComboBox<>();
-        cbType.getItems().addAll("Student", "Teacher", "Staff");
-        cbType.setPromptText("Select type");
-
-        // Fill fields when editing
-        if (borrower != null) {
-            tfName.setText(borrower.getBorrowerName());
-            tfPosition.setText(borrower.getPosition());
-            cbType.setValue(borrower.getBorrowerType());
-        }
-
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-
-        grid.add(new Label("Name:"), 0, 0);
-        grid.add(tfName, 1, 0);
-
-        grid.add(new Label("Position:"), 0, 1);
-        grid.add(tfPosition, 1, 1);
-
-        grid.add(new Label("Type:"), 0, 2);
-        grid.add(cbType, 1, 2);
-
-        HBox buttons = new HBox(10);
-        buttons.setAlignment(Pos.CENTER_RIGHT);
-
-        Button btnSave = new Button("Save");
-        btnSave.setStyle("-fx-background-color:#007bff; -fx-text-fill:white;");
-
-        Button btnCancel = new Button("Cancel");
-
-        buttons.getChildren().addAll(btnSave, btnCancel);
-
-        root.getChildren().addAll(title, grid, buttons);
-
-        dialog.getDialogPane().setContent(root);
-
-        // Fade-in animation
-        FadeTransition ft = new FadeTransition(Duration.millis(200), root);
-        root.setOpacity(0);
-        ft.setToValue(1);
-        ft.play();
-
-        // Close popup
-        btnCancel.setOnAction(e -> dialog.close());
-
-        btnSave.setOnAction(e -> {
-
-            if (tfName.getText().isEmpty()
-                    || tfPosition.getText().isEmpty()
-                    || cbType.getValue() == null) {
-
-                showAlert("Validation Error", "All fields are required!");
-                return;
-            }
-
-            if (isEdit) {
-                borrower.setBorrowerName(tfName.getText());
-                borrower.setPosition(tfPosition.getText());
-                borrower.setBorrowerType(cbType.getValue());
-
-                borrowerDAO.updateBorrower(borrower);
-                borrowerTable.refresh();
-            } else {
-                Borrower b = new Borrower(0, tfName.getText(), tfPosition.getText(), cbType.getValue());
-                borrowerDAO.insertBorrower(b);
-                borrowerList.add(b);
-            }
-
-            dialog.close();
-        });
-
-        dialog.showAndWait();
-    }
-
-    private void openForm(Borrower borrower, boolean isEdit) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/inventorysystem/views/BorrowerForm.fxml"));
-            Parent root = loader.load();
-
-            BorrowerFormController controller = loader.getController();
-            controller.setData(borrower, isEdit, () -> {
-                loadBorrowers();
-                borrowerTable.refresh();
-            });
-
-            Stage stage = new Stage();
-            stage.setTitle(isEdit ? "Edit Borrower" : "Add Borrower");
-            stage.setScene(new Scene(root));
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.showAndWait();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
 }

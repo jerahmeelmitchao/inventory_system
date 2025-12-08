@@ -3,18 +3,29 @@ package inventorysystem.controllers;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import java.sql.*;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
-import javafx.stage.Stage;
+import javafx.scene.control.Dialog;
+import javafx.util.Duration;
 
 public class DashboardController {
 
@@ -32,42 +43,46 @@ public class DashboardController {
     @FXML
     private Button inchargesBtn;
     @FXML
-    private Button logoutBtn;
-
-    private Map<Button, String> buttonFxmlMap;
-    @FXML
     private Button scannedItemsBtn;
     @FXML
     private Button ReportsBtn;
+    @FXML
+    private Button logoutBtn;
+
+    private Map<Button, String> buttonFxmlMap;
 
     public void initialize() {
-        // Map buttons to FXML files (ensure these files exist in views/)
+
         buttonFxmlMap = new HashMap<>();
-        buttonFxmlMap.put(dashboardBtn, "dashboard2.fxml"); // dashboard main content
+        buttonFxmlMap.put(dashboardBtn, "dashboard2.fxml");
         buttonFxmlMap.put(itemsBtn, "items.fxml");
         buttonFxmlMap.put(categoriesBtn, "category.fxml");
         buttonFxmlMap.put(borrowersBtn, "BorrowerManagement.fxml");
         buttonFxmlMap.put(inchargesBtn, "InCharge.fxml");
-        buttonFxmlMap.put(scannedItemsBtn, "scanned_items.fxml"); //
-//        buttonFxmlMap.put(ReportsBtn, "reports.fxml");
+        buttonFxmlMap.put(scannedItemsBtn, "scanned_items.fxml");
 
-        // Add click events
+        // Navigation buttons
         buttonFxmlMap.keySet().forEach(btn -> btn.setOnAction(e -> loadView(btn)));
         // ✔ Add logout action
         logoutBtn.setOnAction(e -> handleLogout());
 
-        // Load default view
-        loadView(dashboardBtn);
+        // Logout button
+        logoutBtn.setOnAction(e -> handleLogout());
+
+        loadView(dashboardBtn); // default
     }
 
     private void loadView(Button clickedButton) {
-        // Highlight the active button
-        buttonFxmlMap.keySet().forEach(btn
-                -> btn.setStyle(btn == clickedButton
-                        ? "-fx-background-color: #2980b9;" : "-fx-background-color: #34495e;")
-        );
 
-        // Load corresponding FXML
+        // Apply active style class
+        buttonFxmlMap.keySet().forEach(btn -> {
+            btn.getStyleClass().remove("active-sidebar-btn");
+            if (btn == clickedButton) {
+                btn.getStyleClass().add("active-sidebar-btn");
+            }
+        });
+
+        // Load FXML
         String fxmlFile = buttonFxmlMap.get(clickedButton);
         URL fxmlUrl = getClass().getResource("/inventorysystem/views/" + fxmlFile);
 
@@ -78,8 +93,7 @@ public class DashboardController {
 
         try {
             Node view = FXMLLoader.load(fxmlUrl);
-            mainContent.getChildren().clear();
-            mainContent.getChildren().add(view);
+            mainContent.getChildren().setAll(view);
         } catch (IOException e) {
             System.err.println("❌ Failed to load view: " + fxmlFile);
             e.printStackTrace();
@@ -87,28 +101,59 @@ public class DashboardController {
     }
 
     private void handleLogout() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Confirm Logout");
 
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Logout Confirmation");
-        alert.setHeaderText("Are you sure you want to logout?");
-        alert.setContentText("You will be returned to the login screen.");
+        dialog.getDialogPane().setStyle("-fx-background-color: white; -fx-padding: 20;");
 
-        if (alert.showAndWait().get() == ButtonType.OK) {
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/inventorysystem/views/login.fxml"));
-                Parent root = loader.load();
+        // Define the buttons FIRST
+        ButtonType logoutType = new ButtonType("Logout", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
 
-                Stage stage = (Stage) logoutBtn.getScene().getWindow();
-                Scene scene = new Scene(root, 800, 500);
-                scene.getStylesheets().add(getClass().getResource("/inventorysystem/assets/styles.css").toExternalForm());
+        dialog.getDialogPane().getButtonTypes().addAll(logoutType, cancelType);
 
-                stage.setScene(scene);
-                stage.centerOnScreen();
+        // Create custom UI content
+        VBox box = new VBox(
+                new javafx.scene.control.Label("Are you sure you want to logout?")
+        );
+        box.setSpacing(15);
+        dialog.getDialogPane().setContent(box);
 
-            } catch (IOException e) {
-                e.printStackTrace();
+        // Style the actual buttons that appear
+        Button logoutBtn = (Button) dialog.getDialogPane().lookupButton(logoutType);
+        logoutBtn.setStyle("-fx-background-color:#e74c3c; -fx-text-fill:white; -fx-padding:6 18; -fx-background-radius:6;");
+
+        Button cancelBtn = (Button) dialog.getDialogPane().lookupButton(cancelType);
+        cancelBtn.setStyle("-fx-background-color:#bdc3c7; -fx-text-fill:black; -fx-padding:6 18; -fx-background-radius:6;");
+
+        // Process button result
+        dialog.setResultConverter(result -> {
+            if (result == logoutType) {
+                goToLoginScreen();
             }
+            return null;
+        });
+
+        dialog.showAndWait();  // Works correctly now
+    }
+
+    private void goToLoginScreen() {
+        try {
+            URL fxmlUrl = getClass().getResource("/inventorysystem/views/Login.fxml");
+            if (fxmlUrl == null) {
+                System.err.println("❌ Login.fxml NOT FOUND!");
+                return;
+            }
+
+            Parent root = FXMLLoader.load(fxmlUrl);
+            javafx.stage.Stage stage = (javafx.stage.Stage) mainContent.getScene().getWindow();
+            stage.setScene(new javafx.scene.Scene(root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
+    
 }
