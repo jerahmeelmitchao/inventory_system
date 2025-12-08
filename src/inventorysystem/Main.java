@@ -25,7 +25,7 @@ public class Main extends Application {
             
             // Scene size for login 
 //            Scene scene = new Scene(root, 700, 500);
-            Scene scene = new Scene(root, 700, 500);
+            Scene scene = new Scene(root, 800, 500);
             scene.getStylesheets().add(getClass().getResource("/inventorysystem/assets/styles.css").toExternalForm());
 
             // Stage setup

@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package inventorysystem.controllers;
 
 import inventorysystem.dao.UserDAO;
@@ -14,78 +10,85 @@ import javafx.fxml.Initializable;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-/**
- * FXML Controller class
- *
- * @author jaret
- */
 public class SignUpController implements Initializable {
 
     @FXML
-    private TextField signInUsername;
+    private TextField signInFirstName;
+
     @FXML
-    private Button signInBtn;
+    private TextField signInLastName;
+
+    @FXML
+    private TextField signInUsername;
+
     @FXML
     private PasswordField signInPassword;
-    @FXML
-    private Text logInBtn;
+
     @FXML
     private PasswordField signInConfirmPassword;
 
-    /**
-     * Initializes the controller class.
-     */
+    @FXML
+    private Button signUpBtn;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
     }
 
     @FXML
     private void handleSignUp() {
+
+        String firstName = signInFirstName.getText().trim();
+        String lastName = signInLastName.getText().trim();
         String username = signInUsername.getText().trim();
         String password = signInPassword.getText().trim();
         String confirmPassword = signInConfirmPassword.getText().trim();
 
-        if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+        // REQUIRED FIELD VALIDATION
+        if (firstName.isEmpty() || lastName.isEmpty() ||
+            username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+
             showAlert("Error", "All fields are required.");
             return;
         }
 
+        // PASSWORD MATCH
         if (!password.equals(confirmPassword)) {
             showAlert("Error", "Passwords do not match.");
             return;
         }
 
-        User newUser = new User(username, password);
+        // CREATE USER OBJECT
+        User newUser = new User(username, password, firstName, lastName);
+
         boolean success = UserDAO.createUser(newUser);
 
         if (success) {
             showAlert("Success", "Account created successfully! Please log in.");
-            // 🔹 Auto-switch to login.fxml after successful sign-up
-            try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/inventorysystem/views/login.fxml"));
-                Parent root = loader.load();
-
-                Stage stage = (Stage) signInBtn.getScene().getWindow();
-                Scene scene = new Scene(root, 700, 500);
-                scene.getStylesheets().add(getClass().getResource("/inventorysystem/assets/styles.css").toExternalForm());
-
-                stage.setScene(scene);
-                stage.centerOnScreen();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
+            switchToLoginAuto();
         } else {
-            showAlert("Error", "Failed to create account. Username might already exist.");
+            showAlert("Error", "Failed to create account. Username may already exist.");
+        }
+    }
+
+    // AUTO SWITCH TO LOGIN PAGE
+    private void switchToLoginAuto() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/inventorysystem/views/login.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = (Stage) signUpBtn.getScene().getWindow();
+            Scene scene = new Scene(root, 800, 500);
+            scene.getStylesheets().add(getClass().getResource("/inventorysystem/assets/styles.css").toExternalForm());
+
+            stage.setScene(scene);
+            stage.centerOnScreen();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
@@ -96,7 +99,7 @@ public class SignUpController implements Initializable {
             Parent root = loader.load();
 
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            Scene scene = new Scene(root, 700, 500);
+            Scene scene = new Scene(root, 800, 500);
             scene.getStylesheets().add(getClass().getResource("/inventorysystem/assets/styles.css").toExternalForm());
 
             stage.setScene(scene);

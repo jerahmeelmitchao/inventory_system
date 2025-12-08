@@ -24,12 +24,16 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
     }
-
-    // Constructor for creating new users
-    public User(String username, String password) {
+    
+    public User(String username, String password,
+                String firstName, String lastName) {
         this.username = username;
         this.password = password;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
+    // Constructor for creating new users
+   
 
     // Getters
     public int getId() {

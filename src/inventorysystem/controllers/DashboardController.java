@@ -10,6 +10,11 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.stage.Stage;
 
 public class DashboardController {
 
@@ -26,6 +31,8 @@ public class DashboardController {
     private Button borrowersBtn;
     @FXML
     private Button inchargesBtn;
+    @FXML
+    private Button logoutBtn;
 
     private Map<Button, String> buttonFxmlMap;
     @FXML
@@ -44,9 +51,10 @@ public class DashboardController {
         buttonFxmlMap.put(scannedItemsBtn, "scanned_items.fxml"); //
 //        buttonFxmlMap.put(ReportsBtn, "reports.fxml");
 
-
         // Add click events
         buttonFxmlMap.keySet().forEach(btn -> btn.setOnAction(e -> loadView(btn)));
+        // ✔ Add logout action
+        logoutBtn.setOnAction(e -> handleLogout());
 
         // Load default view
         loadView(dashboardBtn);
@@ -77,4 +85,30 @@ public class DashboardController {
             e.printStackTrace();
         }
     }
+
+    private void handleLogout() {
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Logout Confirmation");
+        alert.setHeaderText("Are you sure you want to logout?");
+        alert.setContentText("You will be returned to the login screen.");
+
+        if (alert.showAndWait().get() == ButtonType.OK) {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/inventorysystem/views/login.fxml"));
+                Parent root = loader.load();
+
+                Stage stage = (Stage) logoutBtn.getScene().getWindow();
+                Scene scene = new Scene(root, 800, 500);
+                scene.getStylesheets().add(getClass().getResource("/inventorysystem/assets/styles.css").toExternalForm());
+
+                stage.setScene(scene);
+                stage.centerOnScreen();
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
 }
